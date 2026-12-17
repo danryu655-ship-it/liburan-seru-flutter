@@ -29,5 +29,7 @@ void main() {
     expect(html, contains('Perjalananku'));
     // Service worker web tidak boleh ikut: di APK aset sudah lokal.
     expect(html, isNot(contains('serviceWorker.register')));
+    // Titik biru di bawah tab aktif navbar sudah dihapus (17 Des 2026).
+    expect(html, isNot(contains('.dock-dot{')));
   });
 }

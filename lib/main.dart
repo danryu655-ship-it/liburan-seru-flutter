@@ -280,6 +280,7 @@ class _LiburanSeruHomeState extends State<LiburanSeruHome> {
                 onDownloadStarting: (controller, request) async {
                   // Unduhan non-blob (tautan file langsung) lewat browser.
                   await _openExternal(request.url);
+                  return null;
                 },
                 onProgressChanged: (controller, progress) {
                   if (progress >= 100 && mounted) {
