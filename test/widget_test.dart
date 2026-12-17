@@ -31,5 +31,8 @@ void main() {
     expect(html, isNot(contains('serviceWorker.register')));
     // Titik biru di bawah tab aktif navbar sudah dihapus (17 Des 2026).
     expect(html, isNot(contains('.dock-dot{')));
+    // Kurs & Konverter paling bawah tab Jastip, di bawah Daftar Jastip.
+    expect(html.indexOf('id="jastipList"'),
+        lessThan(html.indexOf('id="rateList"')));
   });
 }

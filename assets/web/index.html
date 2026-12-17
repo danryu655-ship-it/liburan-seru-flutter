@@ -471,6 +471,7 @@ html,body{overflow-x:hidden}
 <p class="muted" id="jEstimate"></p>
 <button onclick="addJastip()" style="margin-top:12px" data-i18n="btn_add_jastip">+ Tambah Titipan</button> <button class="ghost" id="jastipCancelBtn" onclick="cancelJastipForm()" data-i18n="btn_cancel">Batal</button>
 </div>
+<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
 <div class="card">
 <div class="kurs-head"><h3 data-i18n="kurs_h">💱 Kurs &amp; Konverter</h3><div class="kurs-actions"><button onclick="refreshRates()" data-i18n="btn_refresh_rates">🔄 Perbarui online</button><button class="ghost" onclick="resetRates()" data-i18n="btn_reset_rates">Reset ke default</button></div></div>
 <p class="muted" data-i18n="kurs_note">Kurs perkiraan dari aplikasi lama (Nov 2026), tersimpan di browser kamu. Bisa diubah manual atau diperbarui online via open.er-api.com.</p>
@@ -479,7 +480,6 @@ html,body{overflow-x:hidden}
 <p class="muted" id="kursCause"></p>
 <div id="rateList" class="rate-grid"></div>
 </div>
-<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
 </section>
 <!-- JELAJAH & TEMPATKU -->
 <section id="tab-jelajah" class="tab">
