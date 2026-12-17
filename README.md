@@ -1,30 +1,48 @@
-# Liburan Seru — Jastip & Travel
+# Liburan Seru — APK Android
 
-APK Android (Flutter) untuk jastip dan travel seluruh dunia. Offline-first.
+APK ini isinya **sama dengan versi web**
+(https://danryu655-ship-it.github.io/itinerary-jastip-wisata/, repo
+`danryu655-ship-it/itinerary-jastip-wisata`): Perjalananku (itinerary harian,
+hotel, perlengkapan, dokumen PDF, Mode Photowalk, cetak/PDF, ekspor-impor
+trip), Jastip + kurs, Jelajah & Tempatku, mode gelap, ID/EN.
 
-## Fitur v1.0.0+1
-- **Jastip**: tambah penitip, nama barang, mata uang (15 mata uang), harga asing,
-  estimasi IDR otomatis, status Belum Bayar / DP / Lunas (ketuk chip untuk ganti),
-  total nilai + total belum lunas, filter status. Data tersimpan offline di HP
-  (SharedPreferences, key `ls_jastip_items`).
-- **Travel**: 17 destinasi seluruh dunia (Tokyo, Kyoto, Osaka, Seoul, Singapura,
-  Bangkok, Bali, Kuala Lumpur, London, Paris, Roma, Madrid, Swiss Alps, Dubai,
-  Istanbul, New York, Sydney) — cari + filter wilayah, detail city pass,
-  highlight, itinerary 3–4 hari. Tombol "Buat Jastip dari kota ini" menyetel
-  mata uang Jastip ke mata uang kota itu.
-- **Kurs**: 15 kurs default ke IDR (perkiraan Nov 2026), bisa diubah manual,
-  tombol Perbarui Kurs Online (open.er-api.com, fallback ke kurs manual bila gagal),
-  Reset ke default. Tersimpan offline (`ls_rates`).
+Cara kerjanya: aset web disalin ke `assets/web/` dan disajikan dari server
+lokal di dalam aplikasi (`http://localhost:18080`), jadi aplikasi jalan
+offline dan data (localStorage + IndexedDB dokumen) tersimpan di HP.
+Fitur yang butuh internet: perbarui kurs, peta photowalk (tile OSM),
+hitung jarak dari peta, foto katalog destinasi, tautan Google Maps.
 
-## Build
+Data APK dan data web **terpisah** — samakan lewat Ekspor Trip (JSON) di
+satu sisi lalu Impor Trip di sisi lain.
+
+## Menyamakan dengan versi web terbaru
+
 ```bash
+bash tool/sync_web.sh   # salin aset web terbaru + patch khusus APK
+# naikkan version di pubspec.yaml, lalu build:
 source ~/.bashrc
 export GRADLE_USER_HOME=~/workspace/gradle-home
+export JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true
+export PATH=~/workspace/jdk17/bin:$PATH
+flutter analyze && flutter test
 flutter build apk --release
 ```
-APK: `build/app/outputs/flutter-apk/app-release.apk`
 
-## Catatan
-- Tidak pakai Supabase / server — sengaja offline-first, supaya tidak kena
-  blokir jaringan seperti tab Sekolah di Nihongo Santai.
-- Harga pass & kurs hanya perkiraan, cek ulang sebelum berangkat / transaksi.
+APK: `build/app/outputs/flutter-apk/app-release.apk`
+Verifikasi izin: `aapt dump permissions <apk>` harus menampilkan
+`android.permission.INTERNET`.
+
+## Catatan penting
+
+- **Port 18080 jangan diganti** — data pengguna terikat origin
+  `http://localhost:18080`; ganti port = data terlihat hilang.
+- Release signing memakai keystore tetap di
+  `~/workspace/keystore/liburan-seru-release.keystore` lewat
+  `android/key.properties` (gitignored, jangan commit). Tanpa file itu
+  build jatuh ke debug key — jangan rilis APK debug-signing.
+- Versi 1.0.0+5 ke bawah adalah aplikasi Flutter lama (Pesanan/Travel/
+  Itinerary sederhana, debug signing). Mulai 1.1.0+6 isinya versi web
+  dengan keystore release — pengguna lama harus uninstall dulu sebelum
+  install karena tanda tangannya beda.
+- `lib/data/destinations.dart` adalah katalog aplikasi lama, sudah tidak
+  dipakai (katalog sekarang di dalam aset web). Dibiarkan untuk riwayat.

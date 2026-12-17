@@ -1,17 +1,33 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:liburan_seru/main.dart';
 
 void main() {
   testWidgets('Liburan Seru tampil', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const LiburanSeruApp());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Liburan Seru'), findsWidgets);
-    expect(find.text('Pesanan'), findsWidgets);
-    expect(find.text('Jastip'), findsOneWidget);
-    expect(find.text('Kurs'), findsOneWidget);
+    // WebView adalah platform view, tidak bisa dirender di widget test;
+    // yang diuji di sini kerangka aplikasinya.
+    await tester.pumpWidget(const LiburanSeruApp(enableWebView: false));
+    expect(find.text('Liburan Seru'), findsOneWidget);
+  });
+
+  test('aset web versi terbaru ikut terbundel', () {
+    // APK harus sama dengan versi web: index + foto photowalk + PDF.js.
+    for (final path in [
+      'assets/web/index.html',
+      'assets/web/photowalk-photos.js',
+      'assets/web/pdfjs/pdf.min.js',
+      'assets/web/pdfjs/pdf.worker.min.js',
+    ]) {
+      final file = File(path);
+      expect(file.existsSync(), isTrue, reason: '$path tidak ada');
+      expect(file.lengthSync(), greaterThan(10000),
+          reason: '$path mencurigakan kecil');
+    }
+    final html = File('assets/web/index.html').readAsStringSync();
+    expect(html, contains('Mode Photowalk'));
+    expect(html, contains('Perjalananku'));
+    // Service worker web tidak boleh ikut: di APK aset sudah lokal.
+    expect(html, isNot(contains('serviceWorker.register')));
   });
 }
