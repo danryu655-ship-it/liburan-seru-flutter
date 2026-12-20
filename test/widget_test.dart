@@ -34,5 +34,8 @@ void main() {
     // Kurs & Konverter paling bawah tab Jastip, di bawah Daftar Jastip.
     expect(html.indexOf('id="jastipList"'),
         lessThan(html.indexOf('id="rateList"')));
+    // Tombol bahasa hanya di atas, tidak duplikat di navbar (20 Des 2026).
+    expect(html, isNot(contains('langBtnNav')));
+    expect(html, contains('id="langBtn"'));
   });
 }
