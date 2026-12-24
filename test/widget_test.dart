@@ -37,5 +37,10 @@ void main() {
     // Tombol bahasa hanya di atas, tidak duplikat di navbar (20 Des 2026).
     expect(html, isNot(contains('langBtnNav')));
     expect(html, contains('id="langBtn"'));
+    // Beranda gaya stay+alta (25 Des 2026): pass, chip, slider langit.
+    expect(html, contains('id="homePass"'));
+    expect(html, contains('pass-card'));
+    expect(html, contains('id="homeChips"'));
+    expect(html, contains('id="skyBox"'));
   });
 }
