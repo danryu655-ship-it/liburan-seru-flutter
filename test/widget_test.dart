@@ -42,5 +42,8 @@ void main() {
     expect(html, contains('pass-card'));
     expect(html, contains('id="homeChips"'));
     expect(html, contains('id="skyBox"'));
+    // Travel Wrapped (25 Des 2026).
+    expect(html, contains('id="homeWrappedWrap"'));
+    expect(html, contains('wrappedOverlay'));
   });
 }
