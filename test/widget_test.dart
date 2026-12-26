@@ -45,5 +45,8 @@ void main() {
     // Travel Wrapped (25 Des 2026).
     expect(html, contains('id="homeWrappedWrap"'));
     expect(html, contains('wrappedOverlay'));
+    // Photowalk persis reel Tokyo (27 Des 2026): label rute + ringkasan akhir.
+    expect(html, contains('pw-route-label'));
+    expect(html, contains('pwSummary'));
   });
 }
