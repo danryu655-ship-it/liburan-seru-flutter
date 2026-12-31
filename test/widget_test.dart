@@ -53,5 +53,9 @@ void main() {
     expect(html, contains('id="itemSheet"'));
     expect(html, contains('id="tripNotes"'));
     expect(html, contains('geocodeTry'));
+    // Bahasa Chinese + Jepang (31 Des 2026).
+    expect(html, contains('id="langMenu"'));
+    expect(html, contains('data-lang-opt="zh"'));
+    expect(html, contains('data-lang-opt="ja"'));
   });
 }
