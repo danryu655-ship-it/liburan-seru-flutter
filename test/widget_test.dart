@@ -57,5 +57,8 @@ void main() {
     expect(html, contains('id="langMenu"'));
     expect(html, contains('data-lang-opt="zh"'));
     expect(html, contains('data-lang-opt="ja"'));
+    // Rute hari ini + hitung semua jarak (31 Des 2026).
+    expect(html, contains('openDayRoute'));
+    expect(html, contains('calcDayDistances'));
   });
 }
