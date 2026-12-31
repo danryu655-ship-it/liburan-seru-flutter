@@ -48,5 +48,10 @@ void main() {
     // Photowalk persis reel Tokyo (27 Des 2026): label rute + ringkasan akhir.
     expect(html, contains('pw-route-label'));
     expect(html, contains('pwSummary'));
+    // Detail sub-tab + sheet edit + catatan trip + geocode fallback (31 Des 2026).
+    expect(html, contains('detail-tabs'));
+    expect(html, contains('id="itemSheet"'));
+    expect(html, contains('id="tripNotes"'));
+    expect(html, contains('geocodeTry'));
   });
 }
