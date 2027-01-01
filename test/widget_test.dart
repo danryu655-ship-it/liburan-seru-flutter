@@ -63,5 +63,8 @@ void main() {
     // Form jastip publik + sinkron pesanan (2 Jan 2027).
     expect(html, contains('landingGate'));
     expect(html, contains('syncJastipOrders'));
+    // Tab switch Jastip/Kurs + kartu pesanan (2 Jan 2027).
+    expect(html, contains('jkSwitch'));
+    expect(html, contains('order-card'));
   });
 }
