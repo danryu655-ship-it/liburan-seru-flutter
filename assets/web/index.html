@@ -1511,7 +1511,23 @@ function resetJastipForm(){document.getElementById('jName').value='';document.ge
 function cancelJastipForm(){showJastipForm=false;resetJastipForm();renderJastip();}
 function addJastip(){let n=document.getElementById('jName').value.trim(),it=document.getElementById('jItem').value.trim(),sh=document.getElementById('jShop').value.trim(),cur=document.getElementById('jCurrency').value||'IDR',foreign=Number(document.getElementById('jPrice').value||0),fe=Number(document.getElementById('jFee').value||0),pri=document.getElementById('jPriority').value,pay=document.getElementById('jPay').value;if(!n||!it){alert(lang==='en'?'Please fill in who requested it and the item first.':'Isi yang nitip dan barang dulu.');return}let idr=cur==='IDR'?foreign:Math.round(foreign*(rates[cur]||1));jastip.push({id:Date.now(),name:n,item:it,shop:sh,currency:cur,priceForeign:foreign,priceIDR:idr,price:idr,fee:fe,priority:pri,status:'Dicari',pay:pay||'Belum Bayar'});save('ijw_jastip',jastip);showJastipForm=false;resetJastipForm();renderJastip()}
 function advanceJastip(id){let j=jastip.find(x=>String(x.id)===String(id));let i=JSTATUS.indexOf(j.status);j.status=JSTATUS[Math.min(3,i+1)];save('ijw_jastip',jastip);renderJastip()}
-function delJastip(id){if(!confirm(t('confirm_del_jastip')))return;jastip=jastip.filter(x=>String(x.id)!==String(id));save('ijw_jastip',jastip);renderJastip()}
+function delJastip(id){
+  if(!confirm(t('confirm_del_jastip')))return;
+  var gone=jastip.filter(function(x){return String(x.id)===String(id)})[0];
+  jastip=jastip.filter(function(x){return String(x.id)!==String(id)});
+  save('ijw_jastip',jastip);renderJastip();
+  if(gone&&gone.orderCode&&JASTIP_ENDPOINT){
+    var key='';try{key=localStorage.getItem('ijw-jastip-key')||''}catch(e){}
+    if(key){
+      fetch(JASTIP_ENDPOINT+'?action=cancel&key='+encodeURIComponent(key)
+        +'&code='+encodeURIComponent(gone.orderCode)
+        +'&item='+encodeURIComponent(gone.item||''))
+        .then(function(r){return r.json()})
+        .then(function(d){if(d&&d.ok)alert('🗑 Pesanan '+gone.orderCode+' ditandai Batal di Sheet.')})
+        .catch(function(){});
+    }
+  }
+}
 function jastipIdr(j){return Number(j.priceIDR!=null?j.priceIDR:j.price||0)}
 function payLabel(p){return {'Belum Bayar':t('pay_belum'),'DP':t('pay_dp'),'Lunas':t('pay_lunas')}[p]||p}
 function cyclePay(id){let j=jastip.find(x=>String(x.id)===String(id));let order=['Belum Bayar','DP','Lunas'];j.pay=order[(order.indexOf(j.pay||'Belum Bayar')+1)%3];save('ijw_jastip',jastip);renderJastip()}
