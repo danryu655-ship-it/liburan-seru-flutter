@@ -533,6 +533,37 @@ body.dark .people-step{background:#0e3a5c;color:#bae6fd;border-color:#1e5a86}
 .route-leg button{flex:none}
 .route-full{width:100%;margin-top:14px}
 @media(min-width:700px){#routeSheet{align-items:center;padding:18px}.route-box{border-radius:24px}}
+
+#landingGate{position:fixed;inset:0;z-index:400;background:linear-gradient(180deg,#bfe9f2,#eef7ee);display:none;overflow:auto;padding:22px 16px}
+#landingGate.open{display:block}
+body.dark #landingGate{background:linear-gradient(180deg,#0b2233,#10251c)}
+.gate-wrap{max-width:520px;margin:0 auto}
+.gate-title{font-size:28px;font-weight:900;margin:18px 0 4px}
+.gate-choice{display:block;width:100%;text-align:left;border:1px solid var(--border,#d8e2ef);background:var(--card,#fff);color:inherit;border-radius:20px;padding:20px;margin-top:14px;cursor:pointer;box-shadow:0 10px 28px rgba(20,60,90,.10)}
+.gate-choice b{font-size:20px;display:block}
+.gate-choice span{opacity:.75;font-size:13px}
+#jastipOrder{position:fixed;inset:0;z-index:401;background:var(--bg,#f4f8f4);display:none;overflow:auto;padding:18px 16px 40px}
+#jastipOrder.open{display:block}
+.jo-wrap{max-width:520px;margin:0 auto}
+.jo-label{display:block;font-size:13px;font-weight:800;margin:16px 0 6px}
+.jo-input{box-sizing:border-box;width:100%;padding:13px;border-radius:14px;border:1px solid var(--border,#d8e2ef);background:var(--card,#fff);color:inherit;font-size:15px}
+.jo-row{display:flex;gap:8px;margin-top:8px}
+.jo-row .jo-input:first-child{flex:1.6}.jo-row .jo-input:nth-child(2){flex:1}
+.jo-dp{background:var(--card,#fff);border:1px solid var(--border,#d8e2ef);border-radius:16px;padding:14px;margin-top:16px;font-size:14px}
+.jo-submit{width:100%;margin-top:16px;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#0ea5b7,#2563eb);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+.jo-add{width:100%;margin-top:10px;padding:13px;border-radius:14px;background:transparent;border:1.5px dashed #0ea5b7;color:#0b7d8c;font-weight:800;cursor:pointer}
+.jo-code{font-size:28px;font-weight:900;letter-spacing:1px;text-align:center;margin:12px 0}
+
+.gate-choice{color:#16324a}
+.gate-choice span{opacity:.72}
+#jastipOrder{color:#16324a}
+.jo-input{color:#16324a;background:#fff}
+.jo-dp{color:#16324a;background:#fff}
+body.dark .gate-choice{background:#17334d;color:#eef7ff;border-color:#2b587d}
+body.dark #jastipOrder{background:#0d2233;color:#eef7ff}
+body.dark .jo-input{background:#17334d;color:#eef7ff;border-color:#2b587d}
+body.dark .jo-dp{background:#17334d;color:#eef7ff;border-color:#2b587d}
+body.dark #landingGate{color:#eef7ff}
 </style>
 </head>
 <body>
@@ -613,7 +644,7 @@ body.dark .people-step{background:#0e3a5c;color:#bae6fd;border-color:#1e5a86}
 <p class="muted" id="jEstimate"></p>
 <button onclick="addJastip()" style="margin-top:12px" data-i18n="btn_add_jastip">+ Tambah Titipan</button> <button class="ghost" id="jastipCancelBtn" onclick="cancelJastipForm()" data-i18n="btn_cancel">Batal</button>
 </div>
-<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
+<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="syncJastipBtn" onclick="syncJastipOrders(this)" style="display:none">📥 Ambil pesanan masuk</button> <button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
 <div class="card">
 <div class="kurs-head"><h3 data-i18n="kurs_h">💱 Kurs &amp; Konverter</h3><div class="kurs-actions"><button onclick="refreshRates()" data-i18n="btn_refresh_rates">🔄 Perbarui online</button><button class="ghost" onclick="resetRates()" data-i18n="btn_reset_rates">Reset ke default</button></div></div>
 <p class="muted" data-i18n="kurs_note">Kurs perkiraan dari aplikasi lama (Nov 2026), tersimpan di browser kamu. Bisa diubah manual atau diperbarui online via open.er-api.com.</p>
@@ -651,6 +682,14 @@ body.dark .people-step{background:#0e3a5c;color:#bae6fd;border-color:#1e5a86}
 <div id="itemSheet" onclick="if(event.target===this)cancelItemEdit()"><div id="itemSheetBox"></div></div>
 <div id="langMenu" onclick="if(event.target===this)closeLangMenu()"><div class="lang-box"><h3>🌐 Bahasa / Language / 语言 / 言語</h3><button type="button" data-lang-opt="id" onclick="setLang('id')">🇮🇩 Indonesia</button><button type="button" data-lang-opt="en" onclick="setLang('en')">🇬🇧 English</button><button type="button" data-lang-opt="zh" onclick="setLang('zh')">🇨🇳 中文（简体）</button><button type="button" data-lang-opt="ja" onclick="setLang('ja')">🇯🇵 日本語</button></div></div>
 <div id="routeSheet" onclick="if(event.target===this)closeRouteSheet()"><div class="route-box" id="routeBox"></div></div>
+
+<div id="landingGate"><div class="gate-wrap">
+<div class="gate-title">✈️ Liburan Seru</div>
+<div style="opacity:.75" data-i18n="gate_sub">Mau ngapain hari ini?</div>
+<button class="gate-choice" onclick="gateItinerary()"><b data-i18n="gate_itin_t">🗺️ Buat Itinerary</b><span data-i18n="gate_itin_s">Rencanakan perjalananmu</span></button>
+<button class="gate-choice" onclick="gateJastip()"><b data-i18n="gate_jas_t">🛍️ Jastip</b><span data-i18n="gate_jas_s">Titip beli barang dari perjalanan kami</span></button>
+</div></div>
+<div id="jastipOrder"><div class="jo-wrap" id="joBox"></div></div>
 <!-- floating navbar -->
 <nav class="navbar" aria-label="Navigasi utama">
 <span class="dock-tip" id="dockTip" aria-hidden="true"></span>
@@ -1123,6 +1162,101 @@ async function calcDayDistances(tid,d,btn){
   renderAll();
   alert(t('calc_day_done').replace('{ok}',ok).replace('{fail}',fail));
 }
+
+// ===== Landing gate + form jastip publik (website saja) =====
+var JASTIP_ENDPOINT='https://script.google.com/macros/s/AKfycbxGWoG23d7j3pPqdHcMTF_UIpzHsV0q-oy11CdzQ2KeUyoJa-D7Bs9eHqJzKZ27aZ70pQ/exec';
+var joItems=[{n:'',b:''}];
+function isPublicWeb(){return /\.github\.io$/.test(location.hostname)}
+function gateItinerary(){document.getElementById('landingGate').classList.remove('open')}
+function gateJastip(){document.getElementById('landingGate').classList.remove('open');renderJoForm();document.getElementById('jastipOrder').classList.add('open')}
+function joBack(){document.getElementById('jastipOrder').classList.remove('open');document.getElementById('landingGate').classList.add('open')}
+function joTotal(){return joItems.reduce(function(a,i){return a+(Number(String(i.b).replace(/\D/g,''))||0)},0)}
+function joCollect(){
+  document.querySelectorAll('.joN').forEach(function(x){joItems[Number(x.dataset.i)].n=x.value});
+  document.querySelectorAll('.joB').forEach(function(x){joItems[Number(x.dataset.i)].b=x.value});
+}
+function renderJoForm(){
+  var box=document.getElementById('joBox');
+  var name=(document.getElementById('joName')||{}).value||'';
+  var phone=(document.getElementById('joPhone')||{}).value||'';
+  box.innerHTML='<button class="day-print" onclick="joBack()">'+t('jo_back')+'</button>'
+   +'<div style="font-size:24px;font-weight:900;margin-top:10px">'+t('jo_title')+'</div>'
+   +'<div style="opacity:.75;font-size:13px">'+t('jo_sub')+'</div>'
+   +'<label class="jo-label">'+t('jo_name')+'</label><input class="jo-input" id="joName" placeholder="cth: Villia" value="'+escAttr(name)+'">'
+   +'<label class="jo-label">'+t('jo_phone')+'</label><input class="jo-input" id="joPhone" inputmode="tel" placeholder="cth: 0812xxxxxxx" value="'+escAttr(phone)+'">'
+   +'<input id="joHp" style="display:none" tabindex="-1" autocomplete="off">'
+   +'<label class="jo-label">'+t('jo_items')+'</label>'
+   +joItems.map(function(it,i){
+      return '<div class="jo-row"><input class="jo-input joN" data-i="'+i+'" placeholder="'+escAttr(t('jo_item_ph').replace('{n}',i+1))+'" value="'+escAttr(it.n)+'">'
+       +'<input class="jo-input joB" data-i="'+i+'" inputmode="numeric" placeholder="'+escAttr(t('jo_budget_ph'))+'" value="'+escAttr(it.b)+'" onchange="joCollect();renderJoForm()"></div>';
+    }).join('')
+   +(joItems.length<10?'<button class="jo-add" onclick="joCollect();joItems.push({n:\'\',b:\'\'});renderJoForm()">'+t('jo_add')+' ('+joItems.length+'/10)</button>':'')
+   +'<div class="jo-dp">'+t('jo_total')+': <b>'+fmt(joTotal())+'</b><br>'+t('jo_dp')+' ('+fmt(Math.round(joTotal()/2))+'). '+t('jo_dp_note')+'</div>'
+   +'<button class="jo-submit" id="joSubmit" onclick="submitJo()">'+t('jo_submit')+'</button>'
+   +'<p style="opacity:.7;font-size:13px;text-align:center">'+t('jo_limit')+'</p>';
+}
+async function submitJo(){
+  joCollect();
+  var name=document.getElementById('joName').value.trim();
+  var phone=document.getElementById('joPhone').value.trim();
+  var hp=document.getElementById('joHp').value;
+  var items=joItems.filter(function(i){return i.n.trim()}).map(function(i){
+    return {n:i.n.trim(),b:Number(String(i.b).replace(/\D/g,''))||0}});
+  if(!name||phone.replace(/\D/g,'').length<9||!items.length){alert(t('jo_fill'));return}
+  if(!JASTIP_ENDPOINT){alert(t('jo_fail'));return}
+  var btn=document.getElementById('joSubmit');btn.disabled=true;btn.textContent=t('jo_sending');
+  try{
+    var r=await fetch(JASTIP_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({name:name,phone:phone,items:items,hp:hp})});
+    var d=await r.json();
+    if(d.ok){
+      document.getElementById('joBox').innerHTML='<div class="jo-dp" style="text-align:center;margin-top:40px">'
+       +'<div style="font-size:20px;font-weight:900">'+t('jo_ok')+'</div>'
+       +'<div style="opacity:.75;margin-top:8px">'+t('jo_code')+'</div><div class="jo-code">'+escAttr(d.code)+'</div>'
+       +'<div>'+t('jo_total')+': <b>'+fmt(d.total)+'</b> · DP: <b>'+fmt(d.dp)+'</b></div>'
+       +'<p style="opacity:.75;font-size:13px">'+t('jo_ok_note')+'</p></div>'
+       +'<button class="jo-submit" onclick="joItems=[{n:\'\',b:\'\'}];joBack()">'+t('jo_back')+'</button>';
+    }else if(d.error==='limit'){alert(t('jo_limit_hit'));btn.disabled=false;btn.textContent=t('jo_submit')}
+    else{alert(t('jo_fail'));btn.disabled=false;btn.textContent=t('jo_submit')}
+  }catch(e){alert(t('jo_fail'));btn.disabled=false;btn.textContent=t('jo_submit')}
+}
+if(isPublicWeb()){document.getElementById('landingGate').classList.add('open')}
+
+async function syncJastipOrders(btn){
+  if(!JASTIP_ENDPOINT){alert(t('jo_fail'));return}
+  var key='';
+  try{key=localStorage.getItem('ijw-jastip-key')||''}catch(e){}
+  if(!key){
+    key=(prompt('Masukkan kunci sinkron jastip (sekali saja, tersimpan di HP ini):')||'').trim();
+    if(!key)return;
+    try{localStorage.setItem('ijw-jastip-key',key)}catch(e){}
+  }
+  if(btn){btn.disabled=true;btn.textContent='⏳ Mengambil…'}
+  try{
+    var r=await fetch(JASTIP_ENDPOINT+'?action=list&key='+encodeURIComponent(key));
+    var d=await r.json();
+    if(!d.ok){
+      try{localStorage.removeItem('ijw-jastip-key')}catch(e){}
+      alert('Kunci salah atau pesanan belum bisa diambil. Coba lagi ya.');
+      return;
+    }
+    var added=0;
+    (d.orders||[]).forEach(function(o){
+      var exists=jastip.some(function(j){return j.orderCode===o.kode&&j.item===o.barang});
+      if(exists)return;
+      jastip.push({id:Date.now()+added,name:o.nama,item:o.barang,
+        shop:'Website '+o.kode+(o.telepon?' · '+o.telepon:''),
+        currency:'IDR',priceForeign:Number(o.budget)||0,priceIDR:Number(o.budget)||0,
+        price:Number(o.budget)||0,fee:0,priority:'Normal',status:'Dicari',
+        pay:o.statusBayar||'Belum Bayar',orderCode:o.kode,phone:o.telepon||''});
+      added++;
+    });
+    save('ijw_jastip',jastip);renderJastip();
+    alert(added?('✅ '+added+' pesanan baru masuk ke Daftar Jastip.'):'Tidak ada pesanan baru.');
+  }catch(e){alert(t('jo_fail'))}
+  finally{if(btn){btn.disabled=false;btn.textContent='📥 Ambil pesanan masuk'}}
+}
+if(!isPublicWeb()){var _sb=document.getElementById('syncJastipBtn');if(_sb)_sb.style.display=''}
 async function calcTravelForm(){let tid=document.getElementById('itemTrip').value;let st=document.getElementById('mapStatus');if(!tid){alert(t('alert_make_trip_first'));return}let tr=trips.find(x=>String(x.id)===String(tid));let title=document.getElementById('itemTitle').value.trim();if(!title){alert(t('map_calc_need'));return}let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';let origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti);document.getElementById('itemOrigin').value=origin;let mode=document.getElementById('itemMode').value||'mobil';st.textContent=t('map_calc_working');let dest=title;if(editingItem){let eit=tr.items.find(x=>String(x.id)===String(editingItem.iid));if(eit&&eit.location)dest=eit.location;}try{let r=await calcRoute(origin,dest,tr.city,mode);if(!r.ok){st.textContent=t('map_calc_fail');return}document.getElementById('itemDist').value=r.dist.toFixed(1);if(r.line){document.getElementById('itemTravelMin').value='';formTravelSrc='line';st.textContent=t('map_calc_line').replace('{mode}',modeLabel(mode)).replace('{dist}',fmtKm(r.dist))}else{document.getElementById('itemTravelMin').value=r.min;formTravelSrc='map';st.textContent=t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(mode))}}catch(e){st.textContent=t('map_calc_error')}updateTimePreview()}
 async function calcTravelFor(tid,iid,btn){if(btn){btn.disabled=true;btn.textContent='⏳';}let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let it=tr.items.find(x=>String(x.id)===String(iid));if(!it)return;let day=tr.items.filter(i=>i.date===it.date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));let pos=day.findIndex(x=>String(x.id)===String(iid));let origin=pos>0?(day[pos-1].location||day[pos-1].title):(it.origin||dayHotel(tr,it.date)||tripHotelAddr(tr)||'Hotel');let dest=it.location||it.title;try{let r=await calcRoute(origin,dest,tr.city,it.mode||'mobil');if(!r.ok){alert(t('map_calc_fail'));return}it.dist=Number(r.dist.toFixed(1));if(r.line){it.travelMin=null;it.travelSrc='line';alert(t('map_calc_line').replace('{mode}',modeLabel(it.mode||'mobil')).replace('{dist}',fmtKm(r.dist)))}else{it.travelMin=r.min;it.travelSrc='map';alert(t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(it.mode||'mobil')))}save('ijw_trips',trips);renderAll()}catch(e){alert(t('map_calc_error'))}finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='🗺️'}}}
 function fmtDurFull(min){min=Math.round(Number(min)||0);if(lang==='en'){if(min<=60)return min+(min===1?' minute':' minutes');let h=Math.floor(min/60),m=min%60;return h+(h===1?' hour':' hours')+(m?' '+m+(m===1?' minute':' minutes'):'')}if(min<=60)return min+' menit';let h=Math.floor(min/60),m=min%60;return h+' jam'+(m?' '+m+' menit':'')}
@@ -1358,6 +1492,33 @@ I18N.id.btn_day_route='🧭 Rute hari ini';I18N.en.btn_day_route='🧭 Day route
 I18N.id.btn_calc_day='🗺️ Hitung semua jarak';I18N.en.btn_calc_day='🗺️ Calculate all distances';I18N.zh.btn_calc_day='🗺️ 计算全部距离';I18N.ja.btn_calc_day='🗺️ 全距離を計算';
 I18N.id.calc_day_done='Selesai: {ok} aktivitas terhitung, {fail} tidak ditemukan di peta.';I18N.en.calc_day_done='Done: {ok} activities calculated, {fail} not found on the map.';I18N.zh.calc_day_done='完成：{ok} 个活动已计算，{fail} 个在地图上未找到。';I18N.ja.calc_day_done='完了：{ok} 件を計算、{fail} 件は地図で見つかりませんでした。';
 I18N.id.route_title='🧭 Rute hari ini';I18N.en.route_title='🧭 Day route';I18N.zh.route_title='🧭 今日路线';I18N.ja.route_title='🧭 今日のルート';
+I18N.id.gate_sub='Mau ngapain hari ini?';I18N.en.gate_sub='What would you like to do today?';I18N.zh.gate_sub='今天想做什么？';I18N.ja.gate_sub='今日は何をしますか？';
+I18N.id.gate_itin_t='🗺️ Buat Itinerary';I18N.en.gate_itin_t='🗺️ Build an Itinerary';I18N.zh.gate_itin_t='🗺️ 制定行程';I18N.ja.gate_itin_t='🗺️ 旅程を作る';
+I18N.id.gate_itin_s='Rencanakan perjalananmu';I18N.en.gate_itin_s='Plan your trip';I18N.zh.gate_itin_s='规划你的旅行';I18N.ja.gate_itin_s='旅行を計画する';
+I18N.id.gate_jas_t='🛍️ Jastip';I18N.en.gate_jas_t='🛍️ Personal Shopper';I18N.zh.gate_jas_t='🛍️ 代购';I18N.ja.gate_jas_t='🛍️ 買い物代行';
+I18N.id.gate_jas_s='Titip beli barang dari perjalanan kami';I18N.en.gate_jas_s='Ask us to buy items on our trip';I18N.zh.gate_jas_s='请我们在旅途中帮你购买商品';I18N.ja.gate_jas_s='旅行中に商品の購入を依頼する';
+I18N.id.jo_title='🛍️ Form Jastip';I18N.en.jo_title='🛍️ Order Form';I18N.zh.jo_title='🛍️ 代购表单';I18N.ja.jo_title='🛍️ 注文フォーム';
+I18N.id.jo_sub='Isi pesananmu, nanti kami belikan saat perjalanan.';I18N.en.jo_sub='Fill in your order and we will buy it on our trip.';I18N.zh.jo_sub='填写你的订单，我们会在旅途中购买。';I18N.ja.jo_sub='注文を入力してください。旅行中に購入します。';
+I18N.id.jo_name='Nama pemesan';I18N.en.jo_name='Your name';I18N.zh.jo_name='姓名';I18N.ja.jo_name='お名前';
+I18N.id.jo_phone='Nomor telepon (WhatsApp)';I18N.en.jo_phone='Phone number (WhatsApp)';I18N.zh.jo_phone='电话号码（WhatsApp）';I18N.ja.jo_phone='電話番号（WhatsApp）';
+I18N.id.jo_items='Barang yang dipesan';I18N.en.jo_items='Items to buy';I18N.zh.jo_items='要购买的商品';I18N.ja.jo_items='購入する商品';
+I18N.id.jo_item_ph='Barang {n}, cth: Matcha KitKat';I18N.en.jo_item_ph='Item {n}, e.g. Matcha KitKat';I18N.zh.jo_item_ph='商品 {n}，如 Matcha KitKat';I18N.ja.jo_item_ph='商品 {n}（例：Matcha KitKat）';
+I18N.id.jo_budget_ph='Budget (Rp)';I18N.en.jo_budget_ph='Budget (IDR)';I18N.zh.jo_budget_ph='预算（Rp）';I18N.ja.jo_budget_ph='予算（Rp）';
+I18N.id.jo_add='+ Tambah barang';I18N.en.jo_add='+ Add item';I18N.zh.jo_add='+ 添加商品';I18N.ja.jo_add='+ 商品を追加';
+I18N.id.jo_total='Total budget';I18N.en.jo_total='Total budget';I18N.zh.jo_total='总预算';I18N.ja.jo_total='合計予算';
+I18N.id.jo_dp='📌 Wajib DP 50% untuk pemesanan';I18N.en.jo_dp='📌 A 50% deposit is required to order';I18N.zh.jo_dp='📌 下单需付 50% 定金';I18N.ja.jo_dp='📌 注文には50%の手付金が必要です';
+I18N.id.jo_dp_note='Sisa dibayar saat barang diterima.';I18N.en.jo_dp_note='The rest is paid when you receive the items.';I18N.zh.jo_dp_note='余款在收到商品时支付。';I18N.ja.jo_dp_note='残りは商品受取時にお支払いください。';
+I18N.id.jo_submit='Kirim pesanan';I18N.en.jo_submit='Send order';I18N.zh.jo_submit='发送订单';I18N.ja.jo_submit='注文を送信';
+I18N.id.jo_limit='Satu nomor telepon maks 3 pesanan aktif.';I18N.en.jo_limit='One phone number can have up to 3 active orders.';I18N.zh.jo_limit='一个电话号码最多 3 个进行中的订单。';I18N.ja.jo_limit='1つの電話番号で有効な注文は最大3件です。';
+I18N.id.jo_back='← Kembali';I18N.en.jo_back='← Back';I18N.zh.jo_back='← 返回';I18N.ja.jo_back='← 戻る';
+I18N.id.jo_ok='✅ Pesanan diterima!';I18N.en.jo_ok='✅ Order received!';I18N.zh.jo_ok='✅ 订单已收到！';I18N.ja.jo_ok='✅ 注文を受け付けました！';
+I18N.id.jo_code='Kode unik pesananmu:';I18N.en.jo_code='Your order code:';I18N.zh.jo_code='你的订单代码：';I18N.ja.jo_code='注文コード：';
+I18N.id.jo_ok_note='Kirim bukti DP 50% lewat WhatsApp sambil menyebut kode ini.';I18N.en.jo_ok_note='Send your 50% deposit proof via WhatsApp with this code.';I18N.zh.jo_ok_note='通过 WhatsApp 发送 50% 定金凭证并附上此代码。';I18N.ja.jo_ok_note='このコードを添えて、50%手付金の証明をWhatsAppで送ってください。';
+I18N.id.jo_fill='Isi nama, nomor telepon, dan minimal 1 barang dulu ya.';I18N.en.jo_fill='Please fill in your name, phone number, and at least 1 item.';I18N.zh.jo_fill='请填写姓名、电话号码和至少 1 件商品。';I18N.ja.jo_fill='名前、電話番号、商品を1つ以上入力してください。';
+I18N.id.jo_limit_hit='Nomor ini sudah punya 3 pesanan aktif. Tunggu selesai dulu ya.';I18N.en.jo_limit_hit='This number already has 3 active orders. Please wait until one finishes.';I18N.zh.jo_limit_hit='该号码已有 3 个进行中的订单，请等其完成。';I18N.ja.jo_limit_hit='この番号には有効な注文がすでに3件あります。完了までお待ちください。';
+I18N.id.jo_fail='Pesanan belum terkirim. Coba lagi sebentar lagi ya.';I18N.en.jo_fail='Your order was not sent. Please try again shortly.';I18N.zh.jo_fail='订单未发送，请稍后再试。';I18N.ja.jo_fail='注文を送信できませんでした。少し待って再試行してください。';
+I18N.id.jo_sending='Mengirim…';I18N.en.jo_sending='Sending…';I18N.zh.jo_sending='发送中…';I18N.ja.jo_sending='送信中…';
+
 I18N.id.route_sub='Tiap ruas memakai Depart by aktivitasnya. Ketuk ruas untuk membuka rutenya di Google Maps dengan mode yang benar.';I18N.en.route_sub='Each leg uses its activity Depart by mode. Tap a leg to open it in Google Maps with the right mode.';I18N.zh.route_sub='每段使用该活动的出发方式。点按一段，即可在 Google 地图中以正确方式打开。';I18N.ja.route_sub='各区間はアクティビティの移動手段を使います。区間をタップすると、正しい手段で Google マップが開きます。';
 I18N.id.route_full='Buka rantai penuh di Google Maps';I18N.en.route_full='Open the full chain in Google Maps';I18N.zh.route_full='在 Google 地图中打开完整路线';I18N.ja.route_full='全ルートを Google マップで開く';
 I18N.id.route_leg='Rute ↗';I18N.en.route_leg='Route ↗';I18N.zh.route_leg='路线 ↗';I18N.ja.route_leg='ルート ↗';

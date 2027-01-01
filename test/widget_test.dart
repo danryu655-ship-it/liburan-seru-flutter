@@ -60,5 +60,8 @@ void main() {
     // Rute hari ini + hitung semua jarak (31 Des 2026).
     expect(html, contains('openDayRoute'));
     expect(html, contains('calcDayDistances'));
+    // Form jastip publik + sinkron pesanan (2 Jan 2027).
+    expect(html, contains('landingGate'));
+    expect(html, contains('syncJastipOrders'));
   });
 }
