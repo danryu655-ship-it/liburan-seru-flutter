@@ -1,7 +1,7 @@
 name: liburan_seru
 description: "Liburan Seru — itinerary, jastip & tempat seru. Sama dengan versi web, jalan offline, data tersimpan di HP."
 publish_to: 'none'
-version: 1.3.1+21
+version: 1.4.0+22
 
 environment:
   sdk: ^3.14.0

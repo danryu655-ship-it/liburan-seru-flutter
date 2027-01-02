@@ -296,6 +296,30 @@ body.dark .it-warn{color:#fbbf24}
 .empty-state b{display:block;margin:8px 0 4px;color:#0c4a6e;font-size:15px}
 .empty-state p{margin:0}
 
+
+/* detail trip gaya kolaboratif (2 Jan 2027) */
+.trip-hero{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.trip-hero small{opacity:.85;font-weight:800;letter-spacing:.6px;font-size:11px}
+.trip-hero h3{margin:4px 0 2px;font-size:21px;color:#fff}
+.trip-hero p{margin:0;opacity:.92;font-size:13px}
+.th-people{display:flex;align-items:center;gap:7px;margin-top:13px;flex-wrap:wrap}
+.th-av{width:34px;height:34px;border-radius:50%;background:#fff;color:#0d9488;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.7);font-size:14px}
+.th-av.c1{background:#f97316;color:#fff}.th-av.c2{background:#7c3aed;color:#fff}.th-av.c3{background:#db2777;color:#fff}.th-av.c4{background:#0891b2;color:#fff}
+.th-people span{font-size:12.5px}
+.th-share{margin-left:auto;background:#fff!important;color:#1d4ed8!important;border:0;border-radius:999px;padding:9px 14px;font-weight:800}
+.th-ai{display:flex;gap:8px;margin-top:13px}
+.th-ai input{flex:1;border:0;border-radius:999px;padding:12px 16px;font-size:13.5px;min-width:0}
+.th-ai button{border:0;border-radius:999px;padding:12px 16px;background:#f97316!important;color:#fff!important;font-weight:900}
+.detail-tabs{flex-wrap:wrap}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12.5px;margin-top:10px}
+.cal-grid b{opacity:.65}
+.cal-grid span{padding:9px 0;border-radius:12px;background:rgba(125,211,252,.18)}
+.cal-grid span.tripday{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;font-weight:900;cursor:pointer}
+.cal-grid span.dim{opacity:.35;background:transparent}
+.exp-total{background:linear-gradient(135deg,#f97316,#db2777);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:12px 0}
+.exp-total b{font-size:25px;display:block}
+.exp-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(125,211,252,.35);font-size:14px}
+.exp-owe{color:#dc2626;font-weight:800}.exp-get{color:#0d9488;font-weight:800}
 /* tab switch Jastip/Kurs + kartu pesanan (2 Jan 2027) */
 .jk-tabs{display:flex;background:rgba(125,211,252,.25);border:1px solid #bae6fd;border-radius:999px;padding:4px;gap:4px;margin:0 0 14px}
 .jk-tabs button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-size:14px;font-weight:800;background:transparent;color:#0369a1;cursor:pointer;box-shadow:none}
@@ -885,6 +909,140 @@ function resetTripForm(){document.getElementById('tripNotes').value='';document.
 function updateTripFormUI(){let b=document.getElementById('tripSubmitBtn'),cx=document.getElementById('tripCancelBtn'),h=document.querySelector('#tripFormCard h3'),f=document.getElementById('tripFormCard');if(!b)return;if(editingTrip){b.textContent=t('btn_save_changes');if(h)h.textContent=t('edit_trip_h');}else{b.textContent=t('btn_create_trip');if(h)h.textContent=t('new_trip_h');}let vis=tripFormVisible();if(f)f.style.display=vis?'':'none';if(cx)cx.style.display=vis?'':'none';let nb=document.getElementById('newTripBtn');if(nb)nb.style.display=vis?'none':'';}
 function openTripForm(){showTripForm=true;renderTrips();updateTripFormUI();let f=document.getElementById('tripFormCard');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('tripName').focus();}
 let detailTab='itinerary';
+
+function tripMembers(tr){
+  if(!Array.isArray(tr.members)||!tr.members.length){
+    tr.members=['Rias'];
+    for(var i=1;i<peopleOf(tr);i++)tr.members.push('Teman '+i);
+  }
+  return tr.members;
+}
+function addTripMember(tid){
+  var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
+  var n=(prompt('Nama peserta baru:')||'').trim();if(!n)return;
+  tripMembers(tr).push(n);tr.people=tr.members.length;
+  save('ijw_trips',trips);renderAll();
+}
+function tripHeroHtml(tr){
+  var mem=tripMembers(tr);
+  var avs=mem.slice(0,6).map(function(m,i){
+    return '<div class="th-av c'+(i%5)+'" title="'+escAttr(m)+'">'+escAttr(m.charAt(0).toUpperCase())+'</div>';
+  }).join('');
+  return '<div class="trip-hero"><small>LIBURAN SERU · TRIP BERSAMA</small>'
+   +'<h3>'+escAttr(tr.name)+'</h3>'
+   +'<p>'+fmtDateShort(tr.start)+' – '+fmtDateShort(tr.end)+' · '+escAttr(tr.city)+' · '+mem.length+' '+t('people_unit')+'</p>'
+   +'<div class="th-people">'+avs+'<span>'+escAttr(mem.join(', '))+'</span>'
+   +'<button class="th-share" onclick="addTripMember('+tr.id+')">'+t('th_add_member')+'</button>'
+   +'<button class="th-share" onclick="exportTrip('+tr.id+')">'+t('th_share')+'</button></div>'
+   +'<div class="th-ai"><input id="thAi-'+tr.id+'" placeholder="'+t('th_ai_ph')+'">'
+   +'<button onclick="thAskAi('+tr.id+')">✨ AI</button></div></div>';
+}
+function thAskAi(tid){
+  var inp=document.getElementById('thAi-'+tid);
+  var q=inp?inp.value.trim():'';
+  var p=document.getElementById('aiPanel');
+  if(p&&!p.classList.contains('open'))toggleAI();
+  var ai=document.getElementById('aiInput');
+  if(ai&&q){ai.value=q;}
+  if(ai)ai.focus();
+}
+function calendarHtml(tr){
+  var start=new Date(tr.start+'T00:00:00'),end=new Date(tr.end+'T00:00:00');
+  var months=[];var cur=new Date(start.getFullYear(),start.getMonth(),1);
+  var last=new Date(end.getFullYear(),end.getMonth(),1);
+  while(cur<=last){months.push(new Date(cur));cur.setMonth(cur.getMonth()+1);}
+  var dow=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  var html=months.map(function(m){
+    var y=m.getFullYear(),mo=m.getMonth();
+    var first=new Date(y,mo,1);var offset=(first.getDay()+6)%7;
+    var days=new Date(y,mo+1,0).getDate();
+    var cells=dow.map(function(d){return '<b>'+d+'</b>'}).join('');
+    for(var i=0;i<offset;i++)cells+='<span class="dim"></span>';
+    for(var d=1;d<=days;d++){
+      var ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var inTrip=ds>=tr.start&&ds<=tr.end;
+      cells+=inTrip?'<span class="tripday" onclick="gotoTripDay('+tr.id+',\''+ds+'\')">'+d+'</span>':'<span>'+d+'</span>';
+    }
+    var label=m.toLocaleDateString(locale(),{month:'long',year:'numeric'});
+    return '<div class="card"><h3 style="margin:0">'+label+'</h3><div class="cal-grid">'+cells+'</div></div>';
+  }).join('');
+  return html+'<button onclick="exportIcs('+tr.id+')">'+t('cal_ics')+'</button>';
+}
+function gotoTripDay(tid,ds){
+  detailTab='itinerary';renderTrips();
+  setTimeout(function(){
+    var el=document.getElementById('dayCard-'+tid+'-'+ds);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  },80);
+}
+function exportIcs(tid){
+  var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
+  function dt(ds,time){return ds.replace(/-/g,'')+'T'+(time||'09:00').replace(':','')+'00';}
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Liburan Seru//ID'];
+  (tr.items||[]).forEach(function(it){
+    lines.push('BEGIN:VEVENT','UID:'+it.id+'@liburan-seru',
+      'DTSTART:'+dt(it.date,it.time),'SUMMARY:'+String(it.title||'').replace(/,/g,'\\,'),
+      'LOCATION:'+String(it.location||'').replace(/,/g,'\\,'),'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  var blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');
+  a.href=url;a.download=tr.name+'.ics';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},5000);
+}
+function expenseHtml(tr){
+  var mem=tripMembers(tr);
+  var exps=Array.isArray(tr.expenses)?tr.expenses:[];
+  var total=exps.reduce(function(s,e){return s+Number(e.amount||0)},0);
+  var bal={};mem.forEach(function(m){bal[m]=0});
+  exps.forEach(function(e){
+    var share=Number(e.amount||0)/mem.length;
+    mem.forEach(function(m){bal[m]-=share});
+    if(bal[e.payer]==null)bal[e.payer]=0;
+    bal[e.payer]+=Number(e.amount||0);
+  });
+  var debtors=mem.filter(function(m){return bal[m]<-0.5}).map(function(m){return{name:m,amt:-bal[m]}});
+  var creditors=mem.filter(function(m){return bal[m]>0.5}).map(function(m){return{name:m,amt:bal[m]}});
+  var settle='';
+  var di=0,ci=0;
+  while(di<debtors.length&&ci<creditors.length){
+    var pay=Math.min(debtors[di].amt,creditors[ci].amt);
+    settle+='<div class="exp-row"><span>'+escAttr(debtors[di].name)+' → '+escAttr(creditors[ci].name)+'</span><span class="exp-owe">'+fmt(Math.round(pay))+'</span></div>';
+    debtors[di].amt-=pay;creditors[ci].amt-=pay;
+    if(debtors[di].amt<0.5)di++;
+    if(creditors[ci].amt<0.5)ci++;
+  }
+  var list=exps.length?exps.map(function(e){
+    return '<div class="exp-row"><span>'+escAttr(e.note||'-')+'<br><small style="opacity:.7">'+escAttr(e.payer)+'</small></span>'
+     +'<span><b>'+fmt(e.amount)+'</b> <button class="small danger" onclick="delExpense('+tr.id+','+e.id+')">🗑</button></span></div>';
+  }).join(''):'<p class="muted">'+t('exp_empty')+'</p>';
+  var opts=mem.map(function(m){return '<option value="'+escAttr(m)+'">'+escAttr(m)+'</option>'}).join('');
+  return '<div class="exp-total"><small>'+t('exp_total')+'</small><b>'+fmt(total)+'</b>'
+   +'<small>'+mem.length+' '+t('people_unit')+' · '+fmt(mem.length?Math.round(total/mem.length):0)+'/'+t('people_unit')+'</small></div>'
+   +'<div class="card"><h3 style="margin-top:0">'+t('exp_add')+'</h3>'
+   +'<div class="row"><div><label>'+t('exp_who')+'</label><select id="expPayer-'+tr.id+'">'+opts+'</select></div>'
+   +'<div><label>'+t('exp_amount')+'</label><input id="expAmount-'+tr.id+'" type="number" placeholder="500000"></div></div>'
+   +'<label>'+t('exp_what')+'</label><input id="expNote-'+tr.id+'" placeholder="cth: Hotel Rakuyado">'
+   +'<button style="margin-top:12px" onclick="addExpense('+tr.id+')">'+t('exp_add')+'</button></div>'
+   +'<div class="card">'+list+'</div>'
+   +(settle?'<div class="card"><h3 style="margin-top:0">'+t('exp_settle')+'</h3>'+settle+'</div>':'');
+}
+function addExpense(tid){
+  var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
+  var payer=document.getElementById('expPayer-'+tid).value;
+  var amount=Number(document.getElementById('expAmount-'+tid).value||0);
+  var note=document.getElementById('expNote-'+tid).value.trim();
+  if(!amount){alert(t('exp_amount'));return;}
+  if(!Array.isArray(tr.expenses))tr.expenses=[];
+  tr.expenses.push({id:Date.now(),payer:payer,amount:amount,note:note});
+  save('ijw_trips',trips);renderAll();
+}
+function delExpense(tid,eid){
+  var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
+  if(!confirm(t('confirm_del_jastip')))return;
+  tr.expenses=(tr.expenses||[]).filter(function(e){return String(e.id)!==String(eid)});
+  save('ijw_trips',trips);renderAll();
+}
 function setDetailTab(tab){detailTab=tab;renderTrips();}
 function openTripDetail(tid){selectedTripId=tid;detailTab='itinerary';renderTrips();window.scrollTo({top:0,behavior:'smooth'});}
 function closeTripDetail(){selectedTripId=null;editingHotel=null;editingDayHotel=null;packFormState=null;renderTrips();window.scrollTo({top:0,behavior:'smooth'});}
@@ -1511,7 +1669,7 @@ function linkRowHtml(l,tid){return '<div class="it-item"><div class="it-row"><di
 function linkCardHtml(tr){let ls=linksOf(tr);let body=ls.length?ls.map(function(l){return linkRowHtml(l,tr.id)}).join(''):'<p class="muted">'+t('link_empty')+'</p>';return '<div class="pack-card link-card"><div class="day-head"><h3>'+t('link_h')+'</h3><div class="day-side"><span class="day-total">'+(ls.length?t('link_count').replace('{n}',ls.length):'')+'</span></div></div>'+body+'<div class="doc-addrow" style="margin-top:12px"><input type="text" id="linkName-'+tr.id+'" placeholder="'+t('link_name_ph')+'"><input type="url" id="linkUrl-'+tr.id+'" placeholder="'+t('link_url_ph')+'"></div><div style="margin-top:8px"><button onclick="addLink('+tr.id+')">'+t('link_add_btn')+'</button></div><p class="muted" style="margin:8px 0 0;font-size:12px">'+t('link_note')+'</p></div>';}
 function addLink(tid){let tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;let ne=document.getElementById('linkName-'+tid);let ue=document.getElementById('linkUrl-'+tid);let name=ne?ne.value.trim():'';let raw=ue?ue.value.trim():'';if(!name){alert(t('link_alert_name'));return}if(!raw){alert(t('link_alert_url'));return}let url=normalizeLinkUrl(raw);if(!isValidLinkUrl(url)){alert(t('link_invalid_url'));return}linksOf(tr).push({id:Date.now(),name:name,url:url});save('ijw_trips',trips);renderAll();}
 function delLink(tid,lid){if(!confirm(t('link_confirm_del')))return;let tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;tr.links=linksOf(tr).filter(function(l){return String(l.id)!==String(lid)});save('ijw_trips',trips);renderAll();}
-function renderTrips(){let el=document.getElementById('tripList');let sel=document.getElementById('itemTrip');let _f=document.getElementById('itemFormCard');if(_f&&el.contains(_f)){document.getElementById('itemFormHome').appendChild(_f);}sel.innerHTML=trips.map(tr=>'<option value="'+tr.id+'">'+tr.name+' — '+tr.city+'</option>').join('');if(!trips.length){el.innerHTML=tripFormVisible()?'':'<div class="card"><p class="muted">'+t('empty_trips')+'</p><button onclick="openTripForm()">'+t('empty_trips_btn')+'</button></div>';return}let openId=(selectedTripId!=null)?String(selectedTripId):null;let listTrips=openId?trips.filter(function(x){return String(x.id)===openId}):trips;if(openId&&!listTrips.length){selectedTripId=null;openId=null;listTrips=trips;}el.innerHTML=(openId?'<div style="margin-bottom:10px"><button class="ghost" onclick="closeTripDetail()">'+t('back_trips')+'</button></div>':'')+listTrips.map((tr,ti)=>{let detail=openId!=null;let sc=sumCosts(tr,tr.items);let spent=sc.cost;let pct=tr.budget?Math.min(100,Math.round(spent/tr.budget*100)):0;let tot=tr.items.reduce((a,i)=>({dist:a.dist+Number(i.dist||0),travel:a.travel+Number(i.travelMin||0)}),{dist:0,travel:0});let dest=DESTS.find(d=>String(d.city).toLowerCase()===String(tr.city||'').toLowerCase());let country=dest?destField(dest,'country'):'';let jDone=jastip.filter(j=>j.status==='Selesai').length;let jTot=jastip.length;let days=daysBetween(tr.start,tr.end).map((d,di)=>{let its=tr.items.filter(i=>i.date===d);let ds=sumCosts(tr,its);let body=its.length?its.map((i,idx)=>{let jr=journeyRow(i,itemOriginTitle(tr,its,idx),tr);return (jr?'<div class="it-journey"><span>'+t('journey_label')+': '+jr+'</span>'+(i.travelSrc==='map'?'<span class="it-badge teal">'+t('travel_src_map')+'</span>':'')+(i.travelSrc==='line'?'<span class="it-badge sky">'+t('travel_src_line')+'</span>':'')+(i.travelSrc==='manual'?'<span class="it-badge dim">'+t('travel_src_manual')+'</span>':'')+'</div>':'')+'<div class="it-item'+(i.done?' done':'')+'" id="item-'+tr.id+'-'+i.id+'">'+((i.dist==null&&i.travelMin==null&&i.travelSrc==='not_found')?'<p class="it-warn">⚠️ '+t('map_not_found')+'</p>':'')+'<div class="it-row"><input type="checkbox" class="it-check" '+(i.done?'checked':'')+' onchange="toggleDone('+tr.id+','+i.id+')">'+'<div class="it-main"><p class="it-title"><span class="it-range">'+rangeText(i)+'</span> · '+catIconLabel(i.cat)+' — '+i.title+'</p>'+((i.location||i.notes)?'<p class="it-loc">'+(i.location||'')+((i.location&&i.notes)?' · ':'')+(i.notes||'')+'</p>':'')+'<p class="it-meta">'+(Number(i.cost)>0?'<span class="cost">'+itemCostText(i,tr)+'</span>':'')+(durSentence(i)?'<span class="meta">'+durSentence(i)+'</span>':'')+(i.mode?'<span class="meta">'+modeEmoji(i.mode)+' '+modeLabel(i.mode)+'</span>':'')+'</p></div>'+'<div class="it-actions"><button class="it-btn" title="'+t('btn_map_calc')+'" onclick="calcTravelFor('+tr.id+','+i.id+',this)">🗺️</button> <button class="it-btn" onclick="openEditItem('+tr.id+','+i.id+')">'+t('btn_edit')+'</button> <button class="it-btn danger" onclick="gulpDel(this,\'delItem\','+tr.id+','+i.id+')">'+t('btn_delete')+'</button></div>'+'</div></div><div id="itemSlot-'+tr.id+'-'+i.id+'"></div>'}).join(''):'<p class="muted">'+t('empty_items_day')+'</p>';let hotel=dayHotel(tr,d);let effHotel=hotel||tripHotelAddr(tr);let dhKey=tr.id+'|'+d;let hotelHtml=(editingDayHotel===dhKey)?'<div class="hotel-row"><span class="hlbl">'+t('lbl_hotel_day')+':</span><input id="dayHotelInput-'+tr.id+'-'+d+'" value="'+escAttr(hotel||effHotel)+'" placeholder="'+t('ph_hotel_day')+'"><button onclick="saveDayHotel('+tr.id+',\''+d+'\')">'+t('btn_save_hotel')+'</button><button class="ghost" onclick="editingDayHotel=null;renderAll()">'+t('btn_cancel')+'</button></div>':'<div class="hotel-row"><span class="hlbl">'+t('lbl_hotel_day')+':</span>'+(hotel?'<span class="hval">'+escAttr(hotel)+'</span>':effHotel?'<span class="hval">'+escAttr(effHotel)+' <span class="muted" style="font-size:12px;font-weight:500">('+t('hotel_from_card')+')</span></span>':'<span class="muted">'+t('hotel_day_empty')+'</span>')+'<button class="day-print" onclick="editingDayHotel=\''+dhKey+'\';renderAll()">'+(hotel?t('btn_edit'):'+ '+t('btn_save_hotel'))+'</button></div>'+(hotel?'':'<p class="muted" style="margin:4px 0 0">'+(tripHotelAddr(tr)?t('hotel_hint_trip'):t('hotel_hint'))+'</p>');return '<div class="day-card"><div class="day-head"><h3>'+t('day_n').replace('{n}',di+1)+' · '+fmtDate(d)+'</h3><div class="day-side"><span class="day-total">'+fmt(ds.cost)+'</span><button class="day-print" onclick="openDayRoute('+tr.id+',\''+d+'\')">'+t('btn_day_route')+'</button><button class="day-print" onclick="calcDayDistances('+tr.id+',\''+d+'\',this)">'+t('btn_calc_day')+'</button><button class="day-print" onclick="openPhotowalk('+tr.id+',\''+d+'\','+(di+1)+')">📸 '+t('btn_photowalk')+'</button><button class="day-print" onclick="printDay('+tr.id+',\''+d+'\')">'+t('btn_print_day')+'</button></div></div>'+hotelHtml+'<div class="it-list">'+body+'</div>'+(its.length?daySummaryChips(ds,tr):'')+'<button class="add-act" onclick="openAddItem('+tr.id+',\''+d+'\')">'+t('btn_add_activity')+'</button><div id="daySlot-'+tr.id+'-'+d+'"></div></div>'}).join('');return '<div class="card trip-card'+(ti===0?' active':'')+'"><div class="trip-head"><div><h3 class="trip-title" style="cursor:pointer" title="'+t('trip_open_itinerary')+'" onclick="openTripDetail('+tr.id+')">'+tr.name+(country?' <span class="trip-badge">'+country+'</span>':'')+'</h3><p class="trip-sub">'+tr.city+(country?', '+country:'')+(peopleOf(tr)>1?' · 👥 '+peopleOf(tr)+' '+t('people_unit'):'')+'</p><p class="trip-dates">'+fmtDateShort(tr.start)+' – '+fmtDateShort(tr.end)+'</p></div><div class="trip-pills"><button class="pill-btn" onclick="printTrip('+tr.id+')">'+t('btn_print')+'</button> <button class="pill-btn" onclick="editTrip('+tr.id+')">'+t('btn_edit')+'</button> <button class="pill-btn danger" onclick="gulpDel(this,\'delTrip\','+tr.id+')">'+t('btn_delete')+'</button></div></div><p class="trip-stats">📋 '+t('stat_activities').replace('{n}',tr.items.length)+' · 🛍️ '+t('stat_jastip_done').replace('{done}',jDone).replace('{total}',jTot)+' · 💰 '+t('spent_label')+' '+fmt(spent)+peopleTag(tr)+'</p>'+(tr.notes?'<p class="trip-note">'+escAttr(tr.notes)+'<button type="button" class="trip-note-edit" onclick="editTrip('+tr.id+')">✏️ '+t('btn_edit')+'</button></p>':'')+(detail?'':'<a class="trip-open" href="javascript:void(0)" onclick="openTripDetail('+tr.id+')">'+t('trip_open_itinerary')+'</a>')+'<hr class="trip-divider"><p class="muted">'+t('lbl_budget_short')+' '+fmt(tr.budget)+' · '+t('spent_label')+' '+fmt(spent)+' ('+pct+'%)'+peopleTag(tr)+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p class="muted">'+t('trip_summary').replace('{act}',fmt(sc.act)).replace('{tcost}',fmt(sc.tcost)).replace('{cost}',fmt(spent)).replace('{dist}',fmtKm(tot.dist)).replace('{travel}',tot.travel)+peopleTag(tr)+'</p>'+(detail?'<div class="detail-tabs">'+[['itinerary','tab_itinerary'],['packing','tab_packing'],['docs','tab_docs']].map(function(tb){return '<button type="button" class="'+(detailTab===tb[0]?'active':'')+'" onclick="setDetailTab(\''+tb[0]+'\')">'+t(tb[1])+'</button>'}).join('')+'</div>'+(detailTab==='packing'?packingCardHtml(tr):detailTab==='docs'?docCardHtml(tr)+linkCardHtml(tr):hotelCardHtml(tr)+'<div id="tripDays-'+tr.id+'">'+days+'</div>'):'')+'<button class="small" onclick="editTrip('+tr.id+')" style="margin-top:10px">'+t('btn_edit')+'</button> <button class="small" onclick="copyItinerary('+tr.id+')" style="margin-top:10px">'+t('btn_copy')+'</button> <button class="small" onclick="printTrip('+tr.id+')" style="margin-top:10px">'+t('btn_print')+'</button> <button class="small danger" onclick="gulpDel(this,\'delTrip\','+tr.id+')" style="margin-top:10px">'+t('btn_delete_trip')+'</button><p class="muted" style="margin:10px 0 0;font-size:12px">'+t('copy_hint')+'</p><span id="exportStatus-'+tr.id+'" class="muted" style="display:block;margin-top:6px"></span></div>'+''}).join('');placeItemForm();updateItemFormUI();updateTripFormUI();refreshDocLists();}
+function renderTrips(){let el=document.getElementById('tripList');let sel=document.getElementById('itemTrip');let _f=document.getElementById('itemFormCard');if(_f&&el.contains(_f)){document.getElementById('itemFormHome').appendChild(_f);}sel.innerHTML=trips.map(tr=>'<option value="'+tr.id+'">'+tr.name+' — '+tr.city+'</option>').join('');if(!trips.length){el.innerHTML=tripFormVisible()?'':'<div class="card"><p class="muted">'+t('empty_trips')+'</p><button onclick="openTripForm()">'+t('empty_trips_btn')+'</button></div>';return}let openId=(selectedTripId!=null)?String(selectedTripId):null;let listTrips=openId?trips.filter(function(x){return String(x.id)===openId}):trips;if(openId&&!listTrips.length){selectedTripId=null;openId=null;listTrips=trips;}el.innerHTML=(openId?'<div style="margin-bottom:10px"><button class="ghost" onclick="closeTripDetail()">'+t('back_trips')+'</button></div>':'')+listTrips.map((tr,ti)=>{let detail=openId!=null;let sc=sumCosts(tr,tr.items);let spent=sc.cost;let pct=tr.budget?Math.min(100,Math.round(spent/tr.budget*100)):0;let tot=tr.items.reduce((a,i)=>({dist:a.dist+Number(i.dist||0),travel:a.travel+Number(i.travelMin||0)}),{dist:0,travel:0});let dest=DESTS.find(d=>String(d.city).toLowerCase()===String(tr.city||'').toLowerCase());let country=dest?destField(dest,'country'):'';let jDone=jastip.filter(j=>j.status==='Selesai').length;let jTot=jastip.length;let days=daysBetween(tr.start,tr.end).map((d,di)=>{let its=tr.items.filter(i=>i.date===d);let ds=sumCosts(tr,its);let body=its.length?its.map((i,idx)=>{let jr=journeyRow(i,itemOriginTitle(tr,its,idx),tr);return (jr?'<div class="it-journey"><span>'+t('journey_label')+': '+jr+'</span>'+(i.travelSrc==='map'?'<span class="it-badge teal">'+t('travel_src_map')+'</span>':'')+(i.travelSrc==='line'?'<span class="it-badge sky">'+t('travel_src_line')+'</span>':'')+(i.travelSrc==='manual'?'<span class="it-badge dim">'+t('travel_src_manual')+'</span>':'')+'</div>':'')+'<div class="it-item'+(i.done?' done':'')+'" id="item-'+tr.id+'-'+i.id+'">'+((i.dist==null&&i.travelMin==null&&i.travelSrc==='not_found')?'<p class="it-warn">⚠️ '+t('map_not_found')+'</p>':'')+'<div class="it-row"><input type="checkbox" class="it-check" '+(i.done?'checked':'')+' onchange="toggleDone('+tr.id+','+i.id+')">'+'<div class="it-main"><p class="it-title"><span class="it-range">'+rangeText(i)+'</span> · '+catIconLabel(i.cat)+' — '+i.title+'</p>'+((i.location||i.notes)?'<p class="it-loc">'+(i.location||'')+((i.location&&i.notes)?' · ':'')+(i.notes||'')+'</p>':'')+'<p class="it-meta">'+(Number(i.cost)>0?'<span class="cost">'+itemCostText(i,tr)+'</span>':'')+(durSentence(i)?'<span class="meta">'+durSentence(i)+'</span>':'')+(i.mode?'<span class="meta">'+modeEmoji(i.mode)+' '+modeLabel(i.mode)+'</span>':'')+'</p></div>'+'<div class="it-actions"><button class="it-btn" title="'+t('btn_map_calc')+'" onclick="calcTravelFor('+tr.id+','+i.id+',this)">🗺️</button> <button class="it-btn" onclick="openEditItem('+tr.id+','+i.id+')">'+t('btn_edit')+'</button> <button class="it-btn danger" onclick="gulpDel(this,\'delItem\','+tr.id+','+i.id+')">'+t('btn_delete')+'</button></div>'+'</div></div><div id="itemSlot-'+tr.id+'-'+i.id+'"></div>'}).join(''):'<p class="muted">'+t('empty_items_day')+'</p>';let hotel=dayHotel(tr,d);let effHotel=hotel||tripHotelAddr(tr);let dhKey=tr.id+'|'+d;let hotelHtml=(editingDayHotel===dhKey)?'<div class="hotel-row"><span class="hlbl">'+t('lbl_hotel_day')+':</span><input id="dayHotelInput-'+tr.id+'-'+d+'" value="'+escAttr(hotel||effHotel)+'" placeholder="'+t('ph_hotel_day')+'"><button onclick="saveDayHotel('+tr.id+',\''+d+'\')">'+t('btn_save_hotel')+'</button><button class="ghost" onclick="editingDayHotel=null;renderAll()">'+t('btn_cancel')+'</button></div>':'<div class="hotel-row"><span class="hlbl">'+t('lbl_hotel_day')+':</span>'+(hotel?'<span class="hval">'+escAttr(hotel)+'</span>':effHotel?'<span class="hval">'+escAttr(effHotel)+' <span class="muted" style="font-size:12px;font-weight:500">('+t('hotel_from_card')+')</span></span>':'<span class="muted">'+t('hotel_day_empty')+'</span>')+'<button class="day-print" onclick="editingDayHotel=\''+dhKey+'\';renderAll()">'+(hotel?t('btn_edit'):'+ '+t('btn_save_hotel'))+'</button></div>'+(hotel?'':'<p class="muted" style="margin:4px 0 0">'+(tripHotelAddr(tr)?t('hotel_hint_trip'):t('hotel_hint'))+'</p>');return '<div class="day-card" id="dayCard-'+tr.id+'-'+d+'"><div class="day-head"><h3>'+t('day_n').replace('{n}',di+1)+' · '+fmtDate(d)+'</h3><div class="day-side"><span class="day-total">'+fmt(ds.cost)+'</span><button class="day-print" onclick="openDayRoute('+tr.id+',\''+d+'\')">'+t('btn_day_route')+'</button><button class="day-print" onclick="calcDayDistances('+tr.id+',\''+d+'\',this)">'+t('btn_calc_day')+'</button><button class="day-print" onclick="openPhotowalk('+tr.id+',\''+d+'\','+(di+1)+')">📸 '+t('btn_photowalk')+'</button><button class="day-print" onclick="printDay('+tr.id+',\''+d+'\')">'+t('btn_print_day')+'</button></div></div>'+hotelHtml+'<div class="it-list">'+body+'</div>'+(its.length?daySummaryChips(ds,tr):'')+'<button class="add-act" onclick="openAddItem('+tr.id+',\''+d+'\')">'+t('btn_add_activity')+'</button><div id="daySlot-'+tr.id+'-'+d+'"></div></div>'}).join('');return '<div class="card trip-card'+(ti===0?' active':'')+'"><div class="trip-head"><div><h3 class="trip-title" style="cursor:pointer" title="'+t('trip_open_itinerary')+'" onclick="openTripDetail('+tr.id+')">'+tr.name+(country?' <span class="trip-badge">'+country+'</span>':'')+'</h3><p class="trip-sub">'+tr.city+(country?', '+country:'')+(peopleOf(tr)>1?' · 👥 '+peopleOf(tr)+' '+t('people_unit'):'')+'</p><p class="trip-dates">'+fmtDateShort(tr.start)+' – '+fmtDateShort(tr.end)+'</p></div><div class="trip-pills"><button class="pill-btn" onclick="printTrip('+tr.id+')">'+t('btn_print')+'</button> <button class="pill-btn" onclick="editTrip('+tr.id+')">'+t('btn_edit')+'</button> <button class="pill-btn danger" onclick="gulpDel(this,\'delTrip\','+tr.id+')">'+t('btn_delete')+'</button></div></div><p class="trip-stats">📋 '+t('stat_activities').replace('{n}',tr.items.length)+' · 🛍️ '+t('stat_jastip_done').replace('{done}',jDone).replace('{total}',jTot)+' · 💰 '+t('spent_label')+' '+fmt(spent)+peopleTag(tr)+'</p>'+(tr.notes?'<p class="trip-note">'+escAttr(tr.notes)+'<button type="button" class="trip-note-edit" onclick="editTrip('+tr.id+')">✏️ '+t('btn_edit')+'</button></p>':'')+(detail?'':'<a class="trip-open" href="javascript:void(0)" onclick="openTripDetail('+tr.id+')">'+t('trip_open_itinerary')+'</a>')+'<hr class="trip-divider"><p class="muted">'+t('lbl_budget_short')+' '+fmt(tr.budget)+' · '+t('spent_label')+' '+fmt(spent)+' ('+pct+'%)'+peopleTag(tr)+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p class="muted">'+t('trip_summary').replace('{act}',fmt(sc.act)).replace('{tcost}',fmt(sc.tcost)).replace('{cost}',fmt(spent)).replace('{dist}',fmtKm(tot.dist)).replace('{travel}',tot.travel)+peopleTag(tr)+'</p>'+(detail?tripHeroHtml(tr)+'<div class="detail-tabs">'+[['itinerary','tab_itinerary'],['calendar','tab_calendar'],['expense','tab_expense'],['packing','tab_packing'],['docs','tab_docs']].map(function(tb){return '<button type="button" class="'+(detailTab===tb[0]?'active':'')+'" onclick="setDetailTab(\''+tb[0]+'\')">'+t(tb[1])+'</button>'}).join('')+'</div>'+(detailTab==='packing'?packingCardHtml(tr):detailTab==='docs'?docCardHtml(tr)+linkCardHtml(tr):detailTab==='calendar'?calendarHtml(tr):detailTab==='expense'?expenseHtml(tr):hotelCardHtml(tr)+'<div id="tripDays-'+tr.id+'">'+days+'</div>'):'')+'<button class="small" onclick="editTrip('+tr.id+')" style="margin-top:10px">'+t('btn_edit')+'</button> <button class="small" onclick="copyItinerary('+tr.id+')" style="margin-top:10px">'+t('btn_copy')+'</button> <button class="small" onclick="printTrip('+tr.id+')" style="margin-top:10px">'+t('btn_print')+'</button> <button class="small danger" onclick="gulpDel(this,\'delTrip\','+tr.id+')" style="margin-top:10px">'+t('btn_delete_trip')+'</button><p class="muted" style="margin:10px 0 0;font-size:12px">'+t('copy_hint')+'</p><span id="exportStatus-'+tr.id+'" class="muted" style="display:block;margin-top:6px"></span></div>'+''}).join('');placeItemForm();updateItemFormUI();updateTripFormUI();refreshDocLists();}
 
 const JSTATUS=['Dicari','Dibeli','Selesai'];
 const DEFAULT_RATES={IDR:1,USD:16500,JPY:108,EUR:19200,GBP:22300,SGD:12800,KRW:12,THB:510,MYR:3900,AUD:10900,CHF:20800,AED:4490,TRY:390,CNY:2320,HKD:2120,CAD:12100,NZD:9900};
@@ -1675,6 +1833,20 @@ I18N.id.jo_fail='Pesanan belum terkirim. Coba lagi sebentar lagi ya.';I18N.en.jo
 I18N.id.jo_sending='Mengirim…';I18N.en.jo_sending='Sending…';I18N.zh.jo_sending='发送中…';I18N.ja.jo_sending='送信中…';
 I18N.id.jo_copy='📋 Salin kode';I18N.en.jo_copy='📋 Copy code';I18N.zh.jo_copy='📋 复制代码';I18N.ja.jo_copy='📋 コードをコピー';
 I18N.id.oc_budget='Budget';I18N.en.oc_budget='Budget';I18N.zh.oc_budget='预算';I18N.ja.oc_budget='予算';
+I18N.id.tab_calendar='📅 Kalender';I18N.en.tab_calendar='📅 Calendar';I18N.zh.tab_calendar='📅 日历';I18N.ja.tab_calendar='📅 カレンダー';
+I18N.id.tab_expense='💸 Pengeluaran';I18N.en.tab_expense='💸 Expenses';I18N.zh.tab_expense='💸 支出';I18N.ja.tab_expense='💸 支出';
+I18N.id.th_share='Bagikan';I18N.en.th_share='Share';I18N.zh.th_share='分享';I18N.ja.th_share='共有';
+I18N.id.th_ai_ph='Minta AI buatkan rencana…';I18N.en.th_ai_ph='Ask AI to plan…';I18N.zh.th_ai_ph='让 AI 帮你规划…';I18N.ja.th_ai_ph='AIに計画を頼む…';
+I18N.id.exp_total='Total pengeluaran trip';I18N.en.exp_total='Total trip expenses';I18N.zh.exp_total='旅行总支出';I18N.ja.exp_total='旅行の総支出';
+I18N.id.exp_add='➕ Catat pengeluaran';I18N.en.exp_add='➕ Add expense';I18N.zh.exp_add='➕ 记录支出';I18N.ja.exp_add='➕ 支出を追加';
+I18N.id.exp_who='Yang membayar';I18N.en.exp_who='Paid by';I18N.zh.exp_who='付款人';I18N.ja.exp_who='支払った人';
+I18N.id.exp_what='Untuk apa';I18N.en.exp_what='For what';I18N.zh.exp_what='用途';I18N.ja.exp_what='内容';
+I18N.id.exp_amount='Jumlah (Rp)';I18N.en.exp_amount='Amount (Rp)';I18N.zh.exp_amount='金额 (Rp)';I18N.ja.exp_amount='金額 (Rp)';
+I18N.id.exp_settle='Penyelesaian';I18N.en.exp_settle='Settle up';I18N.zh.exp_settle='结算';I18N.ja.exp_settle='精算';
+I18N.id.exp_empty='Belum ada pengeluaran tercatat.';I18N.en.exp_empty='No expenses recorded yet.';I18N.zh.exp_empty='还没有支出记录。';I18N.ja.exp_empty='支出はまだありません。';
+I18N.id.cal_ics='📅 Ekspor ke kalender (.ics)';I18N.en.cal_ics='📅 Export to calendar (.ics)';I18N.zh.cal_ics='📅 导出到日历 (.ics)';I18N.ja.cal_ics='📅 カレンダーへ書き出し (.ics)';
+I18N.id.th_add_member='+ Peserta';I18N.en.th_add_member='+ Member';I18N.zh.th_add_member='+ 成员';I18N.ja.th_add_member='+ メンバー';
+
 I18N.id.oc_dp='DP 50%';I18N.en.oc_dp='50% deposit';I18N.zh.oc_dp='50% 定金';I18N.ja.oc_dp='手付金50%';
 I18N.id.oc_rest='Sisa';I18N.en.oc_rest='Remaining';I18N.zh.oc_rest='余款';I18N.ja.oc_rest='残り';
 
