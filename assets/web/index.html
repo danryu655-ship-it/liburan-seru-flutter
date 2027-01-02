@@ -261,7 +261,13 @@ body.dark .pack-form{background:#0e3a5c;border-color:#0369a1}
 .doc-viewer{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 .doc-viewer-box{background:#fff;border-radius:16px;width:min(900px,100%);height:min(80vh,800px);display:flex;flex-direction:column;overflow:hidden}
 .doc-viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb;font-weight:700}
-.doc-viewer-body{flex:1;overflow:auto;background:#525659;padding:16px 12px;text-align:center}.doc-viewer-body canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45);max-width:100%;height:auto}.doc-viewer-status{color:#e5e7eb;font-size:14px;padding:28px 12px}.doc-viewer-status button{margin-top:12px}.doc-row-click{cursor:pointer}.doc-row-click:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
+.doc-viewer-body{flex:1;overflow:auto;background:#525659;padding:16px 12px;text-align:center}.doc-viewer-body canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45);max-width:100%;height:auto}.doc-viewer-status{color:#e5e7eb;font-size:14px;padding:28px 12px}
+.doc-viewer-box{position:relative}
+.doc-viewer-bar{position:absolute;top:10px;left:10px;right:10px;z-index:5;background:rgba(255,255,255,.96);border:1px solid #e5e7eb;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.doc-viewer-bar #docViewerTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.doc-viewer-bar button{min-width:40px;min-height:40px;border-radius:999px;font-size:17px;font-weight:800}
+.doc-viewer-body{padding-top:72px}
+body.dark .doc-viewer-bar{background:rgba(18,42,56,.96);border-color:#274b61}.doc-viewer-status button{margin-top:12px}.doc-row-click{cursor:pointer}.doc-row-click:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
 body.dark .doc-drop{background:#0e3a5c;border-color:#0369a1}
 body.dark .doc-drop.over{background:#134e6a;border-color:#2dd4bf}
 body.dark .doc-drop-hint,body.dark .doc-picked{color:#a8c4d4}
